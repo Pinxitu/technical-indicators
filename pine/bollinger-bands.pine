@@ -1,0 +1,27 @@
+// Bollinger Bands — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("Bollinger Bands — Trading Compendium", shorttitle = "BB", overlay = true)
+
+length = input.int(20, "Length", minval = 1)
+src    = input.source(close, "Source")
+mult   = input.float(2.0, "Standard deviations", minval = 0.1, step = 0.1)
+
+basis = ta.sma(src, length)
+dev   = mult * ta.stdev(src, length)   // population standard deviation, as Bollinger defined it
+upper = basis + dev
+lower = basis - dev
+
+// %B and bandwidth, shown in the data window
+percentB  = (src - lower) / (upper - lower)
+bandwidth = (upper - lower) / basis * 100
+
+pBasis = plot(basis, "Basis (SMA)", color = #E8875F)
+pUpper = plot(upper, "Upper band", color = #7E8A99)
+pLower = plot(lower, "Lower band", color = #7E8A99)
+fill(pUpper, pLower, color = color.new(#7E8A99, 92), title = "Band fill")
+plot(percentB, "%B", display = display.data_window)
+plot(bandwidth, "Bandwidth %", display = display.data_window)
+
+alertcondition(ta.crossover(src, upper), "Close above upper band", "Price closed above the upper Bollinger Band")
+alertcondition(ta.crossunder(src, lower), "Close below lower band", "Price closed below the lower Bollinger Band")

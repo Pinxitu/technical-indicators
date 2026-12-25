@@ -1,0 +1,22 @@
+// Session VWAP with deviation bands — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("Session VWAP — Trading Compendium", shorttitle = "VWAP", overlay = true)
+
+src      = input.source(hlc3, "Source (typical price)")
+bandMult = input.float(1.0, "Band multiplier (standard deviations)", minval = 0.1, step = 0.1)
+
+totalVolume = ta.cum(volume)
+if barstate.islast and totalVolume == 0
+    runtime.error("This symbol has no volume data.")
+
+// Cumulative Σ(price × volume) / Σ(volume), reset at the start of each day
+[vwap, upper, lower] = ta.vwap(src, timeframe.change("D"), bandMult)
+
+plot(vwap, "VWAP", color = #E8875F, linewidth = 2)
+pUpper = plot(upper, "Upper band", color = #7E8A99)
+pLower = plot(lower, "Lower band", color = #7E8A99)
+fill(pUpper, pLower, color = color.new(#7E8A99, 94), title = "Band fill")
+
+alertcondition(ta.crossover(close, vwap), "Close above VWAP", "Price closed above the session VWAP")
+alertcondition(ta.crossunder(close, vwap), "Close below VWAP", "Price closed below the session VWAP")

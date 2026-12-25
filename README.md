@@ -78,6 +78,18 @@ an edge you supply, they do not estimate one.
 | `compoundGrowth` | [Compound Interest](https://tradingcompendium.com/en/trading-mathematics/compound-interest) | [Interés compuesto](https://tradingcompendium.com/es/matematicas-del-trading/interes-compuesto) |
 | `pipValue` | [Trading Glossary — pip](https://tradingcompendium.com/en/trading-glossary#pip) | [Glosario de trading — pip](https://tradingcompendium.com/es/glosario-trading#pip) |
 
+## Studies
+
+[`studies/`](./studies) holds reproducible event studies on public daily data since 1927: what happened
+after the [RSI fell below 30](https://tradingcompendium.com/en/technical-indicators/rsi#rsi-below-30) and after a
+[close outside the Bollinger Bands or a squeeze](https://tradingcompendium.com/en/technical-indicators/bollinger-bands#closes-below-the-lower-band),
+always compared with any ordinary day. One dependency-free script and one CSV each.
+
+## Pine Script
+
+[`pine/`](./pine) has Pine v6 versions of 15 of the indicators for TradingView, with the same formulas and
+defaults as the library.
+
 ## Datasets
 
 `data/*.csv` are small, reproducible, publicly-sourced samples (FRED daily closes; Binance daily/4h
@@ -117,8 +129,9 @@ Issues and pull requests are welcome. Before opening one: `npm run typecheck && 
 build` must pass locally (the same three steps CI runs — see [`.github/workflows/ci.yml`](./.github/workflows/ci.yml)).
 Changes to an indicator's formula should point to a primary source (see
 [`docs/formulas.md`](./docs/formulas.md) for the sources already used) rather than another library's
-implementation, and should not introduce any trading-result claim (win rate, return, drawdown) anywhere
-in code, tests, comments or docs.
+implementation, and should not introduce any trading-result claim (win rate, return, drawdown) in code,
+tests, comments or docs. The only exception is `studies/`, where every figure must come from a published
+script, with a baseline, a significance test and its limits.
 
 ## Licence
 

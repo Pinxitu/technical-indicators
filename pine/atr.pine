@@ -1,0 +1,15 @@
+// ATR with Wilder smoothing — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("ATR (Wilder) — Trading Compendium", shorttitle = "ATR")
+
+length   = input.int(14, "Length", minval = 1)
+stopMult = input.float(2.0, "Stop multiple (× ATR)", minval = 0.1, step = 0.1)
+
+// True Range: the largest of H−L, |H−prevC| and |L−prevC| (gaps included)
+tr  = ta.tr(true)
+atr = ta.rma(tr, length)   // Wilder's smoothing, equivalent to an EMA with weight 1/length
+
+plot(atr, "ATR", color = #E8875F, linewidth = 2)
+// Distance of a volatility stop, shown in the data window
+plot(atr * stopMult, "Stop distance", display = display.data_window)

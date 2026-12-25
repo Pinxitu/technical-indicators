@@ -1,0 +1,21 @@
+// MACD — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("MACD — Trading Compendium", shorttitle = "MACD")
+
+fastLength   = input.int(12, "Fast EMA length", minval = 1)
+slowLength   = input.int(26, "Slow EMA length", minval = 1)
+signalLength = input.int(9, "Signal EMA length", minval = 1)
+src          = input.source(close, "Source")
+
+macdLine   = ta.ema(src, fastLength) - ta.ema(src, slowLength)
+signalLine = ta.ema(macdLine, signalLength)
+hist       = macdLine - signalLine
+
+plot(hist, "Histogram", style = plot.style_columns, color = hist >= 0 ? color.new(#26A69A, 40) : color.new(#EF5350, 40))
+plot(macdLine, "MACD", color = #E8875F, linewidth = 2)
+plot(signalLine, "Signal", color = #7E8A99)
+hline(0, "Zero", color = color.new(color.gray, 50))
+
+alertcondition(ta.crossover(macdLine, signalLine), "MACD bullish cross", "MACD crossed above its signal line")
+alertcondition(ta.crossunder(macdLine, signalLine), "MACD bearish cross", "MACD crossed below its signal line")

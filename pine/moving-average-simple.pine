@@ -1,0 +1,17 @@
+// Simple moving averages and golden/death cross — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("SMA cross — Trading Compendium", shorttitle = "SMA", overlay = true)
+
+fastLength = input.int(50, "Fast SMA length", minval = 1)
+slowLength = input.int(200, "Slow SMA length", minval = 1)
+src        = input.source(close, "Source")
+
+fastSma = ta.sma(src, fastLength)   // arithmetic mean of the last n values
+slowSma = ta.sma(src, slowLength)
+
+plot(fastSma, "Fast SMA", color = #E8875F, linewidth = 2)
+plot(slowSma, "Slow SMA", color = #7E8A99, linewidth = 2)
+
+alertcondition(ta.crossover(fastSma, slowSma), "Golden cross", "Fast SMA crossed above slow SMA")
+alertcondition(ta.crossunder(fastSma, slowSma), "Death cross", "Fast SMA crossed below slow SMA")

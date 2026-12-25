@@ -1,0 +1,20 @@
+// On-Balance Volume — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("OBV — Trading Compendium", shorttitle = "OBV", format = format.volume)
+
+signalLength = input.int(20, "Signal EMA length", minval = 1)
+
+totalVolume = ta.cum(volume)
+if barstate.islast and totalVolume == 0
+    runtime.error("This symbol has no volume data.")
+
+// Add the bar's volume on up closes, subtract it on down closes
+obv    = ta.cum(math.sign(ta.change(close)) * volume)
+signal = ta.ema(obv, signalLength)
+
+plot(obv, "OBV", color = #E8875F, linewidth = 2)
+plot(signal, "Signal EMA", color = #7E8A99)
+
+alertcondition(ta.crossover(obv, signal), "OBV above its EMA", "OBV crossed above its signal EMA")
+alertcondition(ta.crossunder(obv, signal), "OBV below its EMA", "OBV crossed below its signal EMA")

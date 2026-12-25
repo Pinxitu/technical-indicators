@@ -1,0 +1,16 @@
+// Parabolic SAR — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("Parabolic SAR — Trading Compendium", shorttitle = "SAR", overlay = true)
+
+afStart = input.float(0.02, "Acceleration factor start", minval = 0.001, step = 0.001)
+afStep  = input.float(0.02, "Acceleration factor step", minval = 0.001, step = 0.001)
+afMax   = input.float(0.2, "Acceleration factor max", minval = 0.01, step = 0.01)
+
+// SAR(n+1) = SAR(n) + AF × (EP − SAR(n)), as Wilder defined it
+sar = ta.sar(afStart, afStep, afMax)
+
+plot(sar, "SAR", color = close > sar ? #26A69A : #EF5350, style = plot.style_cross, linewidth = 2)
+
+alertcondition(ta.crossover(close, sar), "Flip to long", "Price crossed above the SAR")
+alertcondition(ta.crossunder(close, sar), "Flip to short", "Price crossed below the SAR")

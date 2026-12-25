@@ -1,0 +1,22 @@
+// Stochastic oscillator — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("Stochastic — Trading Compendium", shorttitle = "Stoch", precision = 2)
+
+kLength = input.int(14, "%K length", minval = 1)
+kSmooth = input.int(1, "%K smoothing (1 = fast, 3 = slow)", minval = 1)
+dLength = input.int(3, "%D length", minval = 1)
+obLevel = input.float(80, "Overbought level")
+osLevel = input.float(20, "Oversold level")
+
+rawK = ta.stoch(close, high, low, kLength)   // (C − lowest low) / (highest high − lowest low) × 100
+k    = ta.sma(rawK, kSmooth)
+d    = ta.sma(k, dLength)
+
+plot(k, "%K", color = #E8875F, linewidth = 2)
+plot(d, "%D", color = #7E8A99)
+hline(obLevel, "Overbought", color = color.gray, linestyle = hline.style_dashed)
+hline(osLevel, "Oversold", color = color.gray, linestyle = hline.style_dashed)
+
+alertcondition(ta.crossover(k, d) and k < osLevel, "Bullish cross in oversold", "%K crossed above %D below the oversold level")
+alertcondition(ta.crossunder(k, d) and k > obLevel, "Bearish cross in overbought", "%K crossed below %D above the overbought level")

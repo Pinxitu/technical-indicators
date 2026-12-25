@@ -1,0 +1,23 @@
+// RSI with Wilder smoothing — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("RSI (Wilder) — Trading Compendium", shorttitle = "RSI", precision = 2)
+
+length   = input.int(14, "Length", minval = 1)
+src      = input.source(close, "Source")
+obLevel  = input.float(70, "Overbought level")
+osLevel  = input.float(30, "Oversold level")
+
+// Average gain and average loss with Wilder's smoothing (ta.rma)
+chg     = ta.change(src)
+avgGain = ta.rma(math.max(chg, 0), length)
+avgLoss = ta.rma(-math.min(chg, 0), length)
+rsi     = avgLoss == 0 ? 100 : avgGain == 0 ? 0 : 100 - 100 / (1 + avgGain / avgLoss)
+
+plot(rsi, "RSI", color = #E8875F, linewidth = 2)
+hline(obLevel, "Overbought", color = color.gray, linestyle = hline.style_dashed)
+hline(50, "Midline", color = color.new(color.gray, 60), linestyle = hline.style_dotted)
+hline(osLevel, "Oversold", color = color.gray, linestyle = hline.style_dashed)
+
+alertcondition(ta.crossover(rsi, osLevel), "RSI leaves oversold", "RSI crossed above the oversold level")
+alertcondition(ta.crossunder(rsi, obLevel), "RSI leaves overbought", "RSI crossed below the overbought level")

@@ -1,0 +1,27 @@
+// Ichimoku Kinko Hyo — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("Ichimoku — Trading Compendium", shorttitle = "Ichimoku", overlay = true)
+
+tenkanLength = input.int(9, "Tenkan-sen length", minval = 1)
+kijunLength  = input.int(26, "Kijun-sen length", minval = 1)
+spanBLength  = input.int(52, "Senkou Span B length", minval = 1)
+displacement = input.int(26, "Displacement", minval = 1)
+
+// Midpoint of the highest high and lowest low of the period
+midpoint(len) => math.avg(ta.highest(high, len), ta.lowest(low, len))
+
+tenkan = midpoint(tenkanLength)
+kijun  = midpoint(kijunLength)
+spanA  = math.avg(tenkan, kijun)
+spanB  = midpoint(spanBLength)
+
+plot(tenkan, "Tenkan-sen", color = #2962FF)
+plot(kijun, "Kijun-sen", color = #B71C1C)
+plot(close, "Chikou Span", color = #43A047, offset = -displacement + 1)
+pA = plot(spanA, "Senkou Span A", color = #26A69A, offset = displacement - 1)
+pB = plot(spanB, "Senkou Span B", color = #EF5350, offset = displacement - 1)
+fill(pA, pB, color = spanA > spanB ? color.new(#26A69A, 85) : color.new(#EF5350, 85), title = "Kumo")
+
+alertcondition(ta.crossover(tenkan, kijun), "Tenkan/Kijun bullish cross", "Tenkan-sen crossed above Kijun-sen")
+alertcondition(ta.crossunder(tenkan, kijun), "Tenkan/Kijun bearish cross", "Tenkan-sen crossed below Kijun-sen")

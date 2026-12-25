@@ -1,0 +1,19 @@
+// Williams %R — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("Williams %R — Trading Compendium", shorttitle = "%R", precision = 2)
+
+length  = input.int(14, "Length", minval = 1)
+obLevel = input.float(-20, "Overbought level")
+osLevel = input.float(-80, "Oversold level")
+
+hh = ta.highest(high, length)
+ll = ta.lowest(low, length)
+wr = hh == ll ? na : -100 * (hh - close) / (hh - ll)
+
+plot(wr, "%R", color = #E8875F, linewidth = 2)
+hline(obLevel, "Overbought", color = color.gray, linestyle = hline.style_dashed)
+hline(osLevel, "Oversold", color = color.gray, linestyle = hline.style_dashed)
+
+alertcondition(ta.crossover(wr, osLevel), "%R leaves oversold", "%R crossed above the oversold level")
+alertcondition(ta.crossunder(wr, obLevel), "%R leaves overbought", "%R crossed below the overbought level")

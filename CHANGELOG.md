@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+- `studies/`: two reproducible event studies on public daily data since 1927 (RSI(14) below 30; closes
+  outside the Bollinger Bands and squeezes), with scripts, CSV results and method.
+- `pine/`: Pine Script v6 versions of 15 indicators.
+
 ## 0.1.0 — 2026-09-21
 
 Initial release.

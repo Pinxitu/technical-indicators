@@ -1,0 +1,28 @@
+// ADX, +DI and −DI — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("ADX / DMI — Trading Compendium", shorttitle = "ADX")
+
+diLength   = input.int(14, "DI length", minval = 1)
+adxLength  = input.int(14, "ADX smoothing", minval = 1)
+trendLevel = input.float(25, "Trend threshold")
+
+upMove   = ta.change(high)
+downMove = -ta.change(low)
+plusDM   = na(upMove) ? na : (upMove > downMove and upMove > 0 ? upMove : 0)
+minusDM  = na(downMove) ? na : (downMove > upMove and downMove > 0 ? downMove : 0)
+
+trSmooth = ta.rma(ta.tr(true), diLength)
+plusDI   = fixnan(100 * ta.rma(plusDM, diLength) / trSmooth)
+minusDI  = fixnan(100 * ta.rma(minusDM, diLength) / trSmooth)
+diSum    = plusDI + minusDI
+adx      = 100 * ta.rma(math.abs(plusDI - minusDI) / (diSum == 0 ? 1 : diSum), adxLength)
+
+plot(adx, "ADX", color = #E8875F, linewidth = 2)
+plot(plusDI, "+DI", color = #26A69A)
+plot(minusDI, "−DI", color = #EF5350)
+hline(trendLevel, "Trend threshold", color = color.gray, linestyle = hline.style_dashed)
+
+alertcondition(ta.crossover(adx, trendLevel), "ADX above threshold", "ADX crossed above the trend threshold")
+alertcondition(ta.crossover(plusDI, minusDI), "+DI crosses above −DI", "+DI crossed above −DI")
+alertcondition(ta.crossunder(plusDI, minusDI), "−DI crosses above +DI", "−DI crossed above +DI")

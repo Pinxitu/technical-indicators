@@ -1,0 +1,20 @@
+// Commodity Channel Index — Trading Compendium (tradingcompendium.com)
+// Free to use and modify. Educational code, not investment advice.
+//@version=6
+indicator("CCI — Trading Compendium", shorttitle = "CCI")
+
+length = input.int(20, "Length", minval = 1)
+level  = input.float(100, "Upper/lower level", minval = 1)
+
+tp  = hlc3                    // typical price (H + L + C) / 3
+ma  = ta.sma(tp, length)
+mad = ta.dev(tp, length)      // mean absolute deviation
+cci = (tp - ma) / (0.015 * mad)
+
+plot(cci, "CCI", color = #E8875F, linewidth = 2)
+hline(level, "+level", color = color.gray, linestyle = hline.style_dashed)
+hline(0, "Zero", color = color.new(color.gray, 60), linestyle = hline.style_dotted)
+hline(-level, "−level", color = color.gray, linestyle = hline.style_dashed)
+
+alertcondition(ta.crossover(cci, level), "CCI above +level", "CCI crossed above the upper level")
+alertcondition(ta.crossunder(cci, -level), "CCI below −level", "CCI crossed below the lower level")
